@@ -10,7 +10,7 @@ const posts = (await getCollection('blog'))
   <div class="menu-bar-dropdown">
     <span class="menu-bar-item apple-menu">&#63743;</span>
     <div class="dropdown-content">
-      <a href="/about" class="dropdown-item">About This Site</a>
+      <a href="/about" class="dropdown-item" id="about-menu-item">About This Site</a>
     </div>
   </div>
   <a href="/" class="menu-bar-item">File</a>
@@ -31,3 +31,101 @@ const posts = (await getCollection('blog'))
   <span class="menu-bar-item disabled">Special</span>
   <span class="menu-bar-item disabled">Help</span>
 </nav>
+
+<div class="window easter-egg-window" id="easter-egg-window" style="display: none;">
+  <div class="title-bar">
+    <button class="control-box close-box" aria-label="Close" id="easter-egg-close"></button>
+    <div class="title-bar-text"><span>About This Guy</span></div>
+    <div class="title-bar-controls-right">
+      <button class="control-box collapse-box" aria-label="Collapse"></button>
+      <button class="control-box zoom-box" aria-label="Zoom"></button>
+    </div>
+  </div>
+  <div class="window-body" style="padding: 0; text-align: center;">
+    <img src="https://res.cloudinary.com/dz2ygfqqr/image/upload/v1784314331/jefr_tyzpjd.jpg" alt="Jeff" style="display: block; width: 100%; height: auto; border: none; box-shadow: none;" />
+  </div>
+</div>
+
+<style>
+  .easter-egg-window {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 60;
+    max-width: 400px;
+    width: calc(100% - 32px);
+  }
+</style>
+
+<script>
+  const appleDropdown = document.querySelector('.menu-bar-dropdown');
+  const aboutItem = document.getElementById('about-menu-item');
+  const easterEggWindow = document.getElementById('easter-egg-window');
+  const easterEggClose = document.getElementById('easter-egg-close');
+
+  if (appleDropdown && aboutItem && easterEggWindow) {
+    let eggActive = false;
+
+    appleDropdown.addEventListener('mouseenter', (e) => {
+      if (e.ctrlKey && e.altKey && e.metaKey) {
+        aboutItem.textContent = 'About This Guy';
+        eggActive = true;
+      }
+    });
+
+    aboutItem.addEventListener('click', (e) => {
+      if (eggActive) {
+        e.preventDefault();
+        easterEggWindow.style.display = '';
+        eggActive = false;
+        aboutItem.textContent = 'About This Site';
+      }
+    });
+
+    appleDropdown.addEventListener('mouseleave', () => {
+      setTimeout(() => {
+        aboutItem.textContent = 'About This Site';
+        eggActive = false;
+      }, 300);
+    });
+
+    easterEggClose?.addEventListener('click', () => {
+      easterEggWindow.style.display = 'none';
+    });
+
+    const eggTitleBar = easterEggWindow.querySelector<HTMLElement>('.title-bar');
+    if (eggTitleBar) {
+      let isDragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      eggTitleBar.addEventListener('mousedown', (e) => {
+        if ((e.target as HTMLElement).classList.contains('control-box')) return;
+        isDragging = true;
+        const rect = easterEggWindow.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        easterEggWindow.style.left = `${rect.left}px`;
+        easterEggWindow.style.top = `${rect.top}px`;
+        easterEggWindow.style.transform = 'none';
+        eggTitleBar.style.cursor = 'grabbing';
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        easterEggWindow.style.left = `${e.clientX - offsetX}px`;
+        easterEggWindow.style.top = `${e.clientY - offsetY}px`;
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        eggTitleBar.style.cursor = 'grab';
+      });
+
+      eggTitleBar.style.cursor = 'grab';
+    }
+  }
+</script>

@@ -13,6 +13,7 @@ const { title } = Astro.props;
   <div class="window-body">
     <slot />
   </div>
+  <div class="resize-grip"></div>
 </div>
 
 <script>
@@ -85,5 +86,37 @@ const { title } = Astro.props;
         win.classList.add('expanded');
       }
     });
+
+    const resizeGrip = win.querySelector<HTMLElement>('.resize-grip');
+    if (resizeGrip) {
+      let isResizing = false;
+      let startX = 0;
+      let startY = 0;
+      let startW = 0;
+      let startH = 0;
+
+      resizeGrip.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startW = win.offsetWidth;
+        startH = win.offsetHeight;
+        e.preventDefault();
+        e.stopPropagation();
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const w = Math.max(200, startW + (e.clientX - startX));
+        const h = Math.max(80, startH + (e.clientY - startY));
+        win.style.width = `${w}px`;
+        win.style.maxWidth = 'none';
+        win.style.height = `${h}px`;
+      });
+
+      document.addEventListener('mouseup', () => {
+        isResizing = false;
+      });
+    }
   });
 </script>
