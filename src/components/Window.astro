@@ -1,0 +1,89 @@
+---
+import TitleBar from './TitleBar.astro';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="window" data-draggable>
+  <TitleBar title={title} />
+  <div class="window-body">
+    <slot />
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-draggable]').forEach((win) => {
+    const titleBar = win.querySelector<HTMLElement>('.title-bar');
+    if (!titleBar) return;
+
+    let isDragging = false;
+    let startMouseX = 0;
+    let startMouseY = 0;
+    let startTransX = 0;
+    let startTransY = 0;
+
+    titleBar.addEventListener('mousedown', (e) => {
+      if ((e.target as HTMLElement).classList.contains('control-box')) return;
+      isDragging = true;
+      startMouseX = e.clientX;
+      startMouseY = e.clientY;
+
+      const transform = new DOMMatrix(getComputedStyle(win).transform);
+      startTransX = transform.m41;
+      startTransY = transform.m42;
+
+      win.style.zIndex = '10';
+      titleBar.style.cursor = 'grabbing';
+      e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startMouseX;
+      const dy = e.clientY - startMouseY;
+      win.style.transform = `translate(${startTransX + dx}px, ${startTransY + dy}px)`;
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      titleBar.style.cursor = 'grab';
+    });
+
+    titleBar.style.cursor = 'grab';
+
+    const closeBox = win.querySelector<HTMLElement>('.close-box');
+    closeBox?.addEventListener('click', () => {
+      win.style.transition = 'opacity 0.15s ease-out';
+      win.style.opacity = '0';
+      setTimeout(() => { win.style.display = 'none'; }, 150);
+    });
+
+    const collapseBox = win.querySelector<HTMLElement>('.collapse-box');
+    collapseBox?.addEventListener('click', () => {
+      win.classList.toggle('collapsed');
+    });
+
+    const zoomBox = win.querySelector<HTMLElement>('.zoom-box');
+    let preZoomStyle = { transform: '', width: '', maxWidth: '' };
+    zoomBox?.addEventListener('click', () => {
+      if (win.classList.contains('expanded')) {
+        win.classList.remove('expanded');
+        win.style.transform = preZoomStyle.transform;
+        win.style.width = preZoomStyle.width;
+        win.style.maxWidth = preZoomStyle.maxWidth;
+      } else {
+        preZoomStyle = {
+          transform: win.style.transform,
+          width: win.style.width,
+          maxWidth: win.style.maxWidth,
+        };
+        win.classList.add('expanded');
+      }
+    });
+  });
+</script>

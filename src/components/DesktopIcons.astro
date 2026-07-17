@@ -1,0 +1,222 @@
+---
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<div class="desktop-icon" id="documents-icon">
+  <img src="/icons/folder.svg" alt="Documents" width="48" height="42" draggable="false" />
+  <span>Documents</span>
+</div>
+
+<div class="window documents-window" id="documents-window" data-draggable style="display: none;">
+  <div class="title-bar">
+    <button class="control-box close-box" aria-label="Close"></button>
+    <div class="title-bar-text">
+      <span>Documents</span>
+    </div>
+    <div class="title-bar-controls-right">
+      <button class="control-box collapse-box" aria-label="Collapse"></button>
+      <button class="control-box zoom-box" aria-label="Zoom"></button>
+    </div>
+  </div>
+  <div class="window-body">
+    <div class="icon-grid">
+      {posts.map((post) => (
+        <a href={`/blog/${post.id}`} class="file-icon">
+          <img src="/icons/document.svg" alt="" width="32" height="40" draggable="false" />
+          <span>{post.data.title}</span>
+        </a>
+      ))}
+    </div>
+    {posts.length === 0 && (
+      <p style="padding: 12px; color: #666;">0 items</p>
+    )}
+    <div class="window-status-bar">
+      {posts.length} item{posts.length !== 1 ? 's' : ''}
+    </div>
+  </div>
+</div>
+
+<style>
+  .desktop-icon {
+    position: fixed;
+    top: 40px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    z-index: 5;
+    user-select: none;
+  }
+
+  .desktop-icon img {
+    image-rendering: pixelated;
+    border: none;
+    box-shadow: none;
+  }
+
+  .desktop-icon span {
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    max-width: 80px;
+  }
+
+  .desktop-icon:hover span {
+    background: #3363a4;
+    color: #fff;
+  }
+
+  .documents-window {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 480px;
+    max-width: calc(100% - 32px);
+    z-index: 20;
+  }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .file-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px;
+    text-decoration: none;
+    color: #000;
+    border-radius: 2px;
+  }
+
+  .file-icon:hover {
+    background: var(--platinum-selection-bg, #ceceff);
+  }
+
+  .file-icon img {
+    image-rendering: pixelated;
+    border: none;
+    box-shadow: none;
+  }
+
+  .file-icon span {
+    font-size: 11px;
+    text-align: center;
+    word-break: break-word;
+    line-height: 1.3;
+  }
+
+  .window-status-bar {
+    font-size: 11px;
+    color: #666;
+    padding: 4px 8px;
+    border-top: 1px solid #ccc;
+    background: var(--platinum-surface, #dedede);
+    margin: 0 -12px -12px;
+    padding: 4px 12px;
+  }
+</style>
+
+<script>
+  const icon = document.getElementById('documents-icon');
+  const win = document.getElementById('documents-window');
+  if (icon && win) {
+    let clickTimer: ReturnType<typeof setTimeout> | null = null;
+
+    icon.addEventListener('click', (e) => {
+      if (clickTimer) {
+        clearTimeout(clickTimer);
+        clickTimer = null;
+        win.style.display = '';
+        win.style.opacity = '1';
+      } else {
+        clickTimer = setTimeout(() => {
+          clickTimer = null;
+        }, 300);
+      }
+    });
+
+    // Dragging
+    const titleBar = win.querySelector<HTMLElement>('.title-bar');
+    if (titleBar) {
+      let isDragging = false;
+      let startMouseX = 0;
+      let startMouseY = 0;
+      let startTransX = 0;
+      let startTransY = 0;
+
+      titleBar.addEventListener('mousedown', (e) => {
+        if ((e.target as HTMLElement).classList.contains('control-box')) return;
+        isDragging = true;
+        startMouseX = e.clientX;
+        startMouseY = e.clientY;
+        const style = getComputedStyle(win);
+        const matrix = new DOMMatrix(style.transform);
+        startTransX = matrix.m41;
+        startTransY = matrix.m42;
+        titleBar.style.cursor = 'grabbing';
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startMouseX;
+        const dy = e.clientY - startMouseY;
+        win.style.transform = `translateX(calc(-50% + ${startTransX + dx}px)) translateY(${startTransY + dy}px)`;
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        titleBar.style.cursor = 'grab';
+      });
+
+      titleBar.style.cursor = 'grab';
+    }
+
+    // Close
+    const closeBox = win.querySelector<HTMLElement>('.close-box');
+    closeBox?.addEventListener('click', () => {
+      win.style.transition = 'opacity 0.15s ease-out';
+      win.style.opacity = '0';
+      setTimeout(() => { win.style.display = 'none'; }, 150);
+    });
+
+    // Collapse (windowshade)
+    const collapseBox = win.querySelector<HTMLElement>('.collapse-box');
+    collapseBox?.addEventListener('click', () => {
+      win.classList.toggle('collapsed');
+    });
+
+    // Zoom (expand)
+    const zoomBox = win.querySelector<HTMLElement>('.zoom-box');
+    let preZoomStyle = { transform: '', width: '', maxWidth: '' };
+    zoomBox?.addEventListener('click', () => {
+      if (win.classList.contains('expanded')) {
+        win.classList.remove('expanded');
+        win.style.transform = preZoomStyle.transform;
+        win.style.width = preZoomStyle.width;
+        win.style.maxWidth = preZoomStyle.maxWidth;
+      } else {
+        preZoomStyle = {
+          transform: win.style.transform,
+          width: win.style.width,
+          maxWidth: win.style.maxWidth,
+        };
+        win.classList.add('expanded');
+      }
+    });
+  }
+</script>

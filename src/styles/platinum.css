@@ -1,0 +1,465 @@
+:root {
+  --platinum-surface: #dedede;
+  --platinum-window-frame: #cecece;
+  --platinum-content-bg: #fff;
+  --platinum-highlight: #fff;
+  --platinum-light-shadow: #9c9c9c;
+  --platinum-dark-shadow: #666;
+  --platinum-border: #000;
+  --platinum-stripe-light: #fff;
+  --platinum-stripe-dark: #737373;
+  --platinum-selection-bg: #ceceff;
+  --platinum-selection-fg: #000;
+  --platinum-menubar-bg: #efefef;
+  --platinum-button-face: #dedede;
+  --platinum-button-radius: 3px;
+  --window-padding: 2px;
+  --content-padding: 12px;
+}
+
+/* ============================================
+   Menu Bar
+   ============================================ */
+
+.menu-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 22px;
+  background: var(--platinum-menubar-bg);
+  border-bottom: 1px solid var(--platinum-light-shadow);
+  box-shadow: 0 1px 0 0 var(--platinum-highlight);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 14px;
+  user-select: none;
+}
+
+.menu-bar-item {
+  padding: 0 12px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  cursor: default;
+  color: #000;
+  text-decoration: none;
+}
+
+.menu-bar-item:hover {
+  background: #000;
+  color: #fff;
+}
+
+.menu-bar-item.disabled {
+  color: #999;
+}
+
+.menu-bar-item.disabled:hover {
+  background: transparent;
+  color: #999;
+}
+
+.apple-menu {
+  font-size: 16px;
+  padding: 0 8px;
+}
+
+.menu-bar-dropdown {
+  position: relative;
+  height: 100%;
+}
+
+.menu-bar-dropdown > .menu-bar-item {
+  height: 100%;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 200px;
+  background: var(--platinum-menubar-bg);
+  border: 1px solid var(--platinum-border);
+  box-shadow:
+    inset 1px 1px 0 0 var(--platinum-highlight),
+    inset -1px -1px 0 0 var(--platinum-light-shadow),
+    2px 2px 4px rgba(0, 0, 0, 0.25);
+  padding: 2px 0;
+  z-index: 101;
+}
+
+.menu-bar-dropdown:hover > .dropdown-content {
+  display: block;
+}
+
+.menu-bar-dropdown:hover > .menu-bar-item {
+  background: #000;
+  color: #fff;
+}
+
+.dropdown-item {
+  display: block;
+  padding: 3px 16px;
+  color: #000;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 14px;
+  cursor: default;
+}
+
+.dropdown-item:hover {
+  background: #000;
+  color: #fff;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: var(--platinum-light-shadow);
+  margin: 3px 8px;
+}
+
+/* ============================================
+   Window
+   ============================================ */
+
+.window {
+  position: relative;
+  background: var(--platinum-window-frame);
+  border: 1px solid var(--platinum-border);
+  box-shadow:
+    inset 1px 1px 0 0 var(--platinum-highlight),
+    inset -1px -1px 0 0 var(--platinum-light-shadow),
+    2px 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.window-body {
+  background: var(--platinum-content-bg);
+  margin: 0 3px 3px;
+  border: 1px solid var(--platinum-border);
+  box-shadow:
+    inset 1px 1px 0 0 var(--platinum-light-shadow),
+    inset -1px -1px 0 0 var(--platinum-highlight);
+  padding: var(--content-padding);
+}
+
+/* ============================================
+   Title Bar
+   ============================================ */
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  padding: 3px 5px 4px;
+  gap: 4px;
+  user-select: none;
+}
+
+.title-bar-text {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: normal;
+  gap: 6px;
+}
+
+.title-bar-text span {
+  flex-shrink: 0;
+}
+
+.title-bar-text::before,
+.title-bar-text::after {
+  content: '';
+  display: block;
+  flex: 1;
+  height: 1px;
+  box-shadow:
+    0 0 0 0 var(--platinum-stripe-light),
+    0 1px 0 0 var(--platinum-stripe-dark),
+    0 2px 0 0 var(--platinum-stripe-light),
+    0 3px 0 0 var(--platinum-stripe-dark),
+    0 4px 0 0 var(--platinum-stripe-light),
+    0 5px 0 0 var(--platinum-stripe-dark),
+    0 6px 0 0 var(--platinum-stripe-light),
+    0 7px 0 0 var(--platinum-stripe-dark),
+    0 8px 0 0 var(--platinum-stripe-light),
+    0 9px 0 0 var(--platinum-stripe-dark),
+    0 10px 0 0 var(--platinum-stripe-light),
+    0 11px 0 0 var(--platinum-stripe-dark);
+  margin-top: -5px;
+}
+
+.control-box {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #000;
+  background: linear-gradient(135deg, #fefefe 0%, #c0c0c0 100%);
+  box-shadow:
+    inset 1px 1px 0 0 #e8e8e8,
+    inset -1px -1px 0 0 #8c8c8c;
+  cursor: default;
+  padding: 0;
+  appearance: none;
+  position: relative;
+}
+
+.close-box::before,
+.close-box::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 1px;
+  background: #000;
+}
+
+.close-box::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.close-box::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.collapse-box::before,
+.collapse-box::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  height: 1px;
+  background: #000;
+}
+
+.collapse-box::before {
+  top: 4px;
+}
+
+.collapse-box::after {
+  top: 7px;
+}
+
+.zoom-box::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #000;
+}
+
+.title-bar-controls-right {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.window.collapsed {
+  overflow: hidden;
+}
+
+.window.collapsed .window-body {
+  display: none;
+}
+
+.window.expanded {
+  position: fixed !important;
+  top: 22px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: calc(100vh - 22px - 21px) !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 50;
+  display: flex !important;
+  flex-direction: column;
+}
+
+.window.expanded .window-body {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ============================================
+   Buttons
+   ============================================ */
+
+.platinum-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 2px 18px;
+  background-color: var(--platinum-button-face);
+  border-radius: var(--platinum-button-radius);
+  border: 1px solid #000;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  color: #000;
+  text-decoration: none;
+  box-shadow:
+    inset -1px -1px 0 0 #777,
+    inset -2px -2px 0 0 #aaa,
+    inset 1px 1px 0 0 #ddd,
+    inset 2px 2px 0 0 #fff;
+}
+
+.platinum-button:active {
+  color: #fff;
+  background-color: #666;
+  box-shadow:
+    inset -1px -1px 0 0 #888,
+    inset -2px -2px 0 0 #777,
+    inset 1px 1px 0 0 #444,
+    inset 2px 2px 0 0 #555;
+}
+
+.platinum-button.primary {
+  box-shadow:
+    inset -1px -1px 0 0 #777,
+    inset -2px -2px 0 0 #aaa,
+    inset 1px 1px 0 0 #ddd,
+    inset 2px 2px 0 0 #fff,
+    0 0 0 2px #000;
+  border-radius: 5px;
+}
+
+/* ============================================
+   Scrollbars (WebKit)
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 16px;
+  background: var(--platinum-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--platinum-window-frame);
+  border: 1px solid var(--platinum-border);
+  box-shadow:
+    inset 1px 1px 0 0 var(--platinum-highlight),
+    inset -1px -1px 0 0 var(--platinum-light-shadow);
+}
+
+::-webkit-scrollbar-track {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--platinum-surface) 0px,
+    var(--platinum-surface) 1px,
+    var(--platinum-window-frame) 1px,
+    var(--platinum-window-frame) 2px
+  );
+  border: 1px solid var(--platinum-light-shadow);
+}
+
+/* ============================================
+   Desktop Layout
+   ============================================ */
+
+.desktop {
+  padding-top: 30px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 40px;
+}
+
+.desktop > .window {
+  margin: 16px;
+  max-width: 680px;
+  width: calc(100% - 32px);
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   Finder List View
+   ============================================ */
+
+.finder-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.finder-list-header {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #666;
+  border-bottom: 1px solid var(--platinum-light-shadow);
+  background: var(--platinum-surface);
+  box-shadow:
+    inset 0 -1px 0 0 var(--platinum-dark-shadow),
+    inset 0 1px 0 0 var(--platinum-highlight);
+}
+
+.finder-list-header span:first-child {
+  flex: 1;
+}
+
+.finder-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid #eee;
+  text-decoration: none;
+  color: #000;
+}
+
+.finder-list-item:hover {
+  background: var(--platinum-selection-bg);
+}
+
+.finder-list-item .icon {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.finder-list-item .name {
+  flex: 1;
+  font-size: 14px;
+}
+
+.finder-list-item .date {
+  font-size: 12px;
+  color: #666;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   Footer
+   ============================================ */
+
+.desktop-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background: var(--platinum-menubar-bg);
+  border-top: 1px solid var(--platinum-highlight);
+  box-shadow: 0 -1px 0 0 var(--platinum-light-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #666;
+  user-select: none;
+}

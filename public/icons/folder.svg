@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="28" viewBox="0 0 32 28" shape-rendering="crispEdges">
+  <!-- Tab -->
+  <rect x="1" y="0" width="10" height="1" fill="black"/>
+  <rect x="0" y="1" width="1" height="1" fill="black"/>
+  <rect x="1" y="1" width="10" height="1" fill="#ffe97f"/>
+  <rect x="11" y="1" width="1" height="1" fill="black"/>
+  <!-- Main body top -->
+  <rect x="0" y="2" width="1" height="1" fill="black"/>
+  <rect x="1" y="2" width="30" height="1" fill="#ffe97f"/>
+  <rect x="31" y="2" width="1" height="1" fill="black"/>
+  <!-- Body fill -->
+  <rect x="0" y="3" width="1" height="23" fill="black"/>
+  <rect x="1" y="3" width="1" height="23" fill="#fff8c0"/>
+  <rect x="2" y="3" width="28" height="23" fill="#ffe97f"/>
+  <rect x="30" y="3" width="1" height="23" fill="#c8a000"/>
+  <rect x="31" y="3" width="1" height="23" fill="black"/>
+  <!-- Bottom -->
+  <rect x="0" y="26" width="1" height="1" fill="black"/>
+  <rect x="1" y="26" width="30" height="1" fill="#c8a000"/>
+  <rect x="31" y="26" width="1" height="1" fill="black"/>
+  <rect x="1" y="27" width="30" height="1" fill="black"/>
+</svg>

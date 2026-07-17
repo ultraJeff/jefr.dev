@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
+import Button from '../components/Button.astro';
+import BlogPostCard from '../components/BlogPostCard.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout title="jefr.dev" description="Jeff's personal site, styled like Mac OS 8.">
+  <Window title="Welcome to jefr.dev">
+    <div style="margin-bottom: 16px;">
+      <p style="font-size: 16px; margin-bottom: 8px;">Hello, I'm Jeff.</p>
+      <p>Welcome to my corner of the internet. This site runs on Astro and looks like it time-traveled from 1998.</p>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+      <Button href="/about">About Me</Button>
+      <Button href="/blog" primary>Read Blog</Button>
+    </div>
+
+    <div class="finder-list-header">
+      <span>Recent Posts</span>
+      <span>Date</span>
+    </div>
+    <div class="finder-list">
+      {posts.map((post) => (
+        <BlogPostCard
+          title={post.data.title}
+          date={post.data.pubDate}
+          description={post.data.description}
+          slug={post.id}
+        />
+      ))}
+    </div>
+
+    {posts.length === 0 && (
+      <p style="padding: 12px; color: #666;">No posts yet. Check back soon.</p>
+    )}
+  </Window>
+</BaseLayout>

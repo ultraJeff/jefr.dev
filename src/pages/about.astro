@@ -1,0 +1,22 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Button from '../components/Button.astro';
+---
+
+<PageLayout title="About — jefr.dev" windowTitle="About This Macintosh">
+  <div class="prose">
+    <h2>About Me</h2>
+    <p>I'm Jeff — a solution architect and former software developer. I care about good infrastructure, clean interfaces, and making technology feel approachable.</p>
+
+    <p>This site is my personal space to write about the things I'm working on and thinking about.</p>
+
+    <h2>About This Site</h2>
+    <p>This blog is built with <a href="https://astro.build">Astro</a> and styled to look like Apple's Mac OS 8/9 Platinum interface — complete with pinstriped title bars, beveled buttons, and a teal desktop.</p>
+
+    <p>All posts are written in Markdown and rendered as static HTML. No JavaScript frameworks, no build-time CSS processing — just custom CSS with layered box-shadows doing the heavy lifting.</p>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <Button href="/">&larr; Back to Desktop</Button>
+  </div>
+</PageLayout>

@@ -1,0 +1,30 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import BlogPostCard from '../../components/BlogPostCard.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<PageLayout title="Blog — jefr.dev" windowTitle="Blog" description="All blog posts on jefr.dev">
+  <div class="finder-list-header">
+    <span>Name</span>
+    <span>Date Modified</span>
+  </div>
+  <div class="finder-list">
+    {posts.map((post) => (
+      <BlogPostCard
+        title={post.data.title}
+        date={post.data.pubDate}
+        description={post.data.description}
+        slug={post.id}
+      />
+    ))}
+  </div>
+
+  {posts.length === 0 && (
+    <p style="padding: 12px; color: #666;">No posts yet. Check back soon.</p>
+  )}
+</PageLayout>

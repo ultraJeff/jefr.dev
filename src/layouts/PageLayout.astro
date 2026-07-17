@@ -1,0 +1,18 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Window from '../components/Window.astro';
+
+interface Props {
+  title: string;
+  windowTitle: string;
+  description?: string;
+}
+
+const { title, windowTitle, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <Window title={windowTitle}>
+    <slot />
+  </Window>
+</BaseLayout>

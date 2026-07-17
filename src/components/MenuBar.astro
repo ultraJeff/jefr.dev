@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<nav class="menu-bar">
+  <div class="menu-bar-dropdown">
+    <span class="menu-bar-item apple-menu">&#63743;</span>
+    <div class="dropdown-content">
+      <a href="/about" class="dropdown-item">About This Site</a>
+    </div>
+  </div>
+  <a href="/" class="menu-bar-item">File</a>
+  <span class="menu-bar-item disabled">Edit</span>
+  <div class="menu-bar-dropdown">
+    <span class="menu-bar-item">View</span>
+    <div class="dropdown-content">
+      <a href="/blog" class="dropdown-item" style="font-weight: bold;">All Posts</a>
+      <div class="dropdown-divider"></div>
+      {posts.map((post) => (
+        <a href={`/blog/${post.id}`} class="dropdown-item">{post.data.title}</a>
+      ))}
+      <div class="dropdown-divider"></div>
+      <a href="https://github.com/ultraJeff" class="dropdown-item" target="_blank" rel="noopener">GitHub &#8599;</a>
+      <a href="https://github.com/ultraJeffOrg" class="dropdown-item" target="_blank" rel="noopener">ultraJeffOrg &#8599;</a>
+    </div>
+  </div>
+  <span class="menu-bar-item disabled">Special</span>
+  <span class="menu-bar-item disabled">Help</span>
+</nav>

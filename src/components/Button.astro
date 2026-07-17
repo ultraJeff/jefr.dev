@@ -1,0 +1,15 @@
+---
+interface Props {
+  href?: string;
+  primary?: boolean;
+}
+
+const { href, primary = false } = Astro.props;
+const classes = ['platinum-button', primary && 'primary'].filter(Boolean).join(' ');
+---
+
+{href ? (
+  <a href={href} class={classes}><slot /></a>
+) : (
+  <button class={classes}><slot /></button>
+)}

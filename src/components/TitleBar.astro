@@ -1,0 +1,18 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="title-bar">
+  <button class="control-box close-box" aria-label="Close"></button>
+  <div class="title-bar-text">
+    <span>{title}</span>
+  </div>
+  <div class="title-bar-controls-right">
+    <button class="control-box collapse-box" aria-label="Collapse"></button>
+    <button class="control-box zoom-box" aria-label="Zoom"></button>
+  </div>
+</div>

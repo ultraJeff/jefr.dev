@@ -1,0 +1,38 @@
+---
+import MenuBar from '../components/MenuBar.astro';
+import Footer from '../components/Footer.astro';
+import DesktopIcons from '../components/DesktopIcons.astro';
+import '../styles/global.css';
+import '../styles/platinum.css';
+import '../styles/typography.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'A personal blog styled like Mac OS 8' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.url} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <MenuBar />
+    <DesktopIcons />
+    <main class="desktop">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
