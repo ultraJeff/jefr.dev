@@ -35,6 +35,7 @@
   align-items: center;
   padding: 0 8px;
   font-size: 14px;
+  font-family: 'Virtue', 'Geneva', 'Helvetica Neue', sans-serif;
   user-select: none;
 }
 
@@ -108,6 +109,7 @@
   text-decoration: none;
   white-space: nowrap;
   font-size: 14px;
+  font-family: 'Virtue', 'Geneva', 'Helvetica Neue', sans-serif;
   cursor: default;
 }
 
@@ -187,6 +189,7 @@
   padding: 3px 5px 4px;
   gap: 4px;
   user-select: none;
+  font-family: 'Virtue', 'Geneva', 'Helvetica Neue', sans-serif;
 }
 
 .title-bar-text {
@@ -336,7 +339,7 @@
   background-color: var(--platinum-button-face);
   border-radius: var(--platinum-button-radius);
   border: 1px solid #000;
-  font-family: inherit;
+  font-family: 'Virtue', 'Geneva', 'Helvetica Neue', sans-serif;
   font-size: 14px;
   cursor: pointer;
   color: #000;
@@ -432,6 +435,7 @@
   align-items: center;
   padding: 4px 8px;
   font-size: 12px;
+  font-family: 'Virtue', 'Geneva', 'Helvetica Neue', sans-serif;
   color: #666;
   border-bottom: 1px solid var(--platinum-light-shadow);
   background: var(--platinum-surface);
@@ -452,6 +456,7 @@
   border-bottom: 1px solid #eee;
   text-decoration: none;
   color: #000;
+  font-family: 'Virtue', 'Geneva', 'Helvetica Neue', sans-serif;
 }
 
 .finder-list-item:hover {
@@ -491,6 +496,7 @@
   align-items: center;
   justify-content: center;
   font-size: 11px;
+  font-family: 'Virtue', 'Geneva', 'Helvetica Neue', sans-serif;
   color: #666;
   user-select: none;
 }
