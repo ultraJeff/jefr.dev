@@ -59,7 +59,7 @@
     }
 
     .reveal ul li::before {
-      content: "—";
+      content: "\2014";
       position: absolute;
       left: 0;
       color: var(--muted);
@@ -296,11 +296,133 @@
       font-size: 0.85em;
       padding: 0.2em 0 0.2em 1.4em;
     }
+
+    /* Tables */
+    .reveal table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.65em;
+      margin: 0.8em 0;
+    }
+
+    .reveal table th {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      text-align: left;
+      padding: 0.6em 0.8em;
+      border: 1px solid var(--border);
+    }
+
+    .reveal table td {
+      padding: 0.5em 0.8em;
+      border: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    .reveal table tr:nth-child(even) td {
+      background: rgba(22, 27, 34, 0.5);
+    }
+
+    .reveal table code {
+      font-size: 0.9em;
+    }
+
+    /* HBONE diagram */
+    .hbone-diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2em 1.5em;
+      margin: 1em 0;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.55em;
+      line-height: 1.8;
+      text-align: center;
+      color: var(--text);
+    }
+
+    /* Numbered list variant */
+    .reveal ol {
+      padding-left: 1.4em;
+      margin: 0;
+    }
+
+    .reveal ol li {
+      padding: 0.25em 0;
+      line-height: 1.5;
+    }
+
+    .reveal ol li::marker {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Part label */
+    .part-label {
+      color: var(--muted);
+      font-size: 0.55em;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.2em;
+    }
+
+    /* Callout box */
+    .callout {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 0.8em 1.2em;
+      margin: 0.8em 0;
+      font-size: 0.8em;
+      color: var(--text);
+    }
+
+    .callout.callout-green {
+      border-left-color: var(--green);
+    }
+
+    .callout.callout-yellow {
+      border-left-color: var(--yellow);
+    }
+
+    /* Three modes layout */
+    .three-modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1em;
+      margin-top: 0.8em;
+      font-size: 0.75em;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1em;
+    }
+
+    .mode-card h3 {
+      margin: 0 0 0.4em 0;
+      font-size: 1em;
+    }
+
+    .mode-card p {
+      color: var(--muted);
+      font-size: 0.9em;
+      margin: 0;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
   <div class="reveal">
     <div class="slides">
+
+      <!-- ============================================================ -->
+      <!-- PART 1: THE FOUNDATION                                       -->
+      <!-- ============================================================ -->
 
       <!-- Slide 1: Title -->
       <section class="title-slide">
@@ -308,74 +430,251 @@
         <p class="subtitle">Transparent encryption, identity, and policy for pod-to-pod traffic</p>
       </section>
 
-      <!-- Slide 2: The Problem -->
+      <!-- Slide 2: What We'll Cover -->
       <section>
-        <h2>The Problem</h2>
+        <h2>What We'll Cover</h2>
         <ul>
-          <li>Pods communicate over the cluster network <strong>in plaintext</strong></li>
-          <li>OVN-Kubernetes provides connectivity (L2/L3) but not encryption</li>
-          <li>Any pod on the network can reach any other pod</li>
-          <li>Network policies filter by IP/port &mdash; not <strong>workload identity</strong></li>
+          <li>How pods talk to each other on OpenShift (and why it's a problem)</li>
+          <li>What a service mesh is and what it's made of</li>
+          <li>How ambient mode works under the hood</li>
+          <li>Identity, encryption, and access control</li>
+          <li>Gateway API &mdash; the new standard for routing</li>
+          <li>Traffic management and observability</li>
+          <li>Controlling egress with ServiceEntries</li>
+        </ul>
+      </section>
+
+      <!-- Slide 3: How Pods Talk to Each Other -->
+      <section>
+        <h2>How Pods Talk to Each Other</h2>
+        <ul class="small-list">
+          <li>Each pod gets an IP address from the node's subnet</li>
+          <li><strong>Same node</strong>: traffic switches through the OVN bridge (L2, fast)</li>
+          <li><strong>Different nodes</strong>: traffic wraps in a Geneve tunnel (L3 overlay)</li>
+          <li>Either way, the traffic is <strong class="red">plaintext on the wire</strong> &mdash; HTTP, gRPC, database calls</li>
+          <li>OVN-Kubernetes (the cluster CNI) handles connectivity, not security</li>
         </ul>
         <div class="diagram">
           <div class="diagram-box">Pod A</div>
           <div class="diagram-arrow">
-            <span class="red" style="font-size:0.85em;">plaintext</span>
+            <span class="red" style="font-size:0.85em;">plaintext HTTP</span>
             <span class="arrow-line">&mdash;&mdash;&mdash;&rarr;</span>
           </div>
           <div class="diagram-box">Pod B</div>
         </div>
       </section>
 
-      <!-- Slide 3: What a Service Mesh Does -->
+      <!-- Slide 4: What About Network Policies? -->
+      <section>
+        <h2>What About Network Policies?</h2>
+        <div class="two-col">
+          <div class="col-box">
+            <h3 class="green">What they can do</h3>
+            <ul>
+              <li>Restrict traffic by namespace labels</li>
+              <li>Restrict traffic by pod labels</li>
+              <li>Filter by IP ranges and ports</li>
+            </ul>
+          </div>
+          <div class="col-box">
+            <h3 class="yellow">What they cannot do</h3>
+            <ul>
+              <li>Verify who is making the connection</li>
+              <li>Encrypt the traffic</li>
+              <li>Inspect HTTP methods, paths, or headers</li>
+              <li>Provide an audit trail of every connection</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout" style="margin-top: 1em;">
+          Network policies are L3/L4 rules &mdash; they filter by address, not by identity.
+        </div>
+      </section>
+
+      <!-- Slide 5: What a Service Mesh Does -->
       <section>
         <h2>What a Service Mesh Does</h2>
+        <p style="font-size: 0.8em; color: var(--muted); margin-bottom: 0.6em;">Three capabilities added to pod-to-pod traffic, transparently:</p>
         <div class="capabilities">
           <div class="capability">
             <div class="cap-title accent">Encrypt</div>
-            <div class="cap-desc">mTLS on every connection, automatic certificate rotation</div>
+            <div class="cap-desc">Mutual TLS on every connection between pods, with automatic certificate rotation</div>
           </div>
           <div class="capability">
             <div class="cap-title green">Identify</div>
-            <div class="cap-desc">SPIFFE workload identity tied to service accounts</div>
+            <div class="cap-desc">Every workload gets a cryptographic identity (SPIFFE) tied to its service account</div>
           </div>
           <div class="capability">
             <div class="cap-title yellow">Control</div>
-            <div class="cap-desc">AuthorizationPolicy based on verified identity</div>
+            <div class="cap-desc">Policies that say which identities can reach which services</div>
           </div>
         </div>
+        <p style="font-size: 0.7em; color: var(--muted); margin-top: 1em;">The application doesn't implement any of this. The mesh handles it transparently.</p>
       </section>
 
-      <!-- Slide 4: How It Works — The Stack -->
+      <!-- ============================================================ -->
+      <!-- PART 2: THE ARCHITECTURE                                     -->
+      <!-- ============================================================ -->
+
+      <!-- Slide 6: Istio and Envoy — What's What -->
       <section>
-        <h2>How It Works &mdash; The Stack</h2>
+        <h2>Istio and Envoy &mdash; What's What</h2>
+        <ul>
+          <li><strong>Istio</strong> is the service mesh control plane &mdash; it manages configuration, distributes certificates, and pushes routing rules</li>
+          <li><strong>Envoy</strong> is the proxy that handles actual traffic &mdash; a high-performance C++ proxy originally built by Lyft</li>
+          <li><strong>istiod</strong> is the Istio control plane process &mdash; it runs in <code>istio-system</code> and handles certificate management, xDS configuration distribution, and service discovery</li>
+          <li>In ambient mode, Envoy runs in <strong>waypoint proxies</strong> (per-namespace, on demand)</li>
+        </ul>
+      </section>
+
+      <!-- Slide 7: The Ambient Mode Stack -->
+      <section>
+        <h2>The Ambient Mode Stack</h2>
         <div class="stack-diagram">
           <div class="stack-layer" style="background: rgba(88,166,255,0.08);">
             <div class="stack-label" style="color: var(--accent);">Application</div>
-            <div class="stack-desc">Runs unchanged &mdash; no sidecars, no code changes</div>
+            <div class="stack-desc">Runs unchanged &mdash; sends plain HTTP, ztunnel encrypts it</div>
           </div>
           <div class="stack-layer" style="background: rgba(63,185,80,0.08);">
             <div class="stack-label" style="color: var(--green);">Waypoint (Envoy)</div>
-            <div class="stack-desc">L7: AuthzPolicy, timeouts, retries, traffic splitting</div>
+            <div class="stack-desc">L7: HTTP routing, auth policies, timeouts, traffic splitting</div>
           </div>
           <div class="stack-layer" style="background: rgba(210,153,34,0.08);">
             <div class="stack-label" style="color: var(--yellow);">ztunnel (Rust)</div>
-            <div class="stack-desc">L4: mTLS, HBONE tunnels, one per node</div>
+            <div class="stack-desc">L4: per-node proxy &mdash; mTLS encryption, HBONE tunnels, TCP metrics</div>
           </div>
           <div class="stack-layer" style="background: rgba(248,81,73,0.08);">
             <div class="stack-label" style="color: var(--red);">istio-cni</div>
-            <div class="stack-desc">iptables redirect on pod start</div>
+            <div class="stack-desc">Writes iptables rules on pod start to redirect traffic to ztunnel</div>
           </div>
           <div class="stack-layer" style="background: rgba(139,148,158,0.08);">
             <div class="stack-label" style="color: var(--muted);">OVN-Kubernetes</div>
-            <div class="stack-desc">L2/L3 pod networking, Geneve tunnels</div>
+            <div class="stack-desc">L2/L3 pod networking &mdash; IP addresses, Geneve tunnels between nodes</div>
           </div>
         </div>
       </section>
 
-      <!-- Slide 5: Enrolling a Namespace -->
+      <!-- Slide 8: What Is ztunnel? -->
+      <section>
+        <h2>What Is ztunnel?</h2>
+        <ul class="small-list">
+          <li>A <strong>Rust-based proxy</strong> that runs as a DaemonSet &mdash; one per node</li>
+          <li>Intercepts all pod traffic via iptables rules written by istio-cni</li>
+          <li>Wraps connections in <strong>HBONE tunnels</strong> (HTTP/2 CONNECT over mTLS on port 15008)</li>
+          <li>Handles: mTLS encryption, SPIFFE certificate exchange, L4 metrics, L4 authorization</li>
+          <li>Does not handle: HTTP header inspection, path-based routing, retries, timeouts</li>
+        </ul>
+        <div class="callout callout-yellow">
+          ztunnel follows the same per-node proxy pattern as OVN-K itself.
+          OVN-K encapsulates in Geneve for connectivity. ztunnel encapsulates in HBONE for encryption.
+        </div>
+      </section>
+
+      <!-- Slide 9: What Is an HBONE Tunnel? -->
+      <section>
+        <h2>What Is an HBONE Tunnel?</h2>
+        <p style="font-size: 0.75em; margin-bottom: 0.4em;">HBONE = HTTP-Based Overlay Network Encapsulation</p>
+        <ul class="small-list">
+          <li>An HTTP/2 CONNECT tunnel running over mTLS on port 15008</li>
+          <li>Inner connection: plain HTTP (what the application sent)</li>
+          <li>Outer tunnel: encrypted with mutual TLS</li>
+          <li>Each end of the tunnel presents a SPIFFE certificate</li>
+        </ul>
+        <div class="hbone-diagram">
+          <span style="color: var(--accent);">Pod A</span>
+          &nbsp;&rarr;&nbsp;
+          <span style="color: var(--yellow);">ztunnel (node 1)</span>
+          &nbsp;<span style="color: var(--green);">&mdash;&mdash; HBONE mTLS :15008 &mdash;&mdash;</span>&nbsp;
+          <span style="color: var(--yellow);">ztunnel (node 2)</span>
+          &nbsp;&rarr;&nbsp;
+          <span style="color: var(--accent);">Pod B</span>
+          <br>
+          <span style="color: var(--muted);">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&uarr;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&uarr;</span>
+          <br>
+          <span style="color: var(--muted);">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;encrypts with&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decrypts with</span>
+          <br>
+          <span style="color: var(--muted);">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source SPIFFE cert&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dest SPIFFE cert</span>
+        </div>
+        <p style="font-size: 0.65em; color: var(--muted);">The app sends plain HTTP. ztunnel intercepts, encrypts, tunnels. The destination ztunnel decrypts and delivers. The app never sees TLS.</p>
+      </section>
+
+      <!-- Slide 10: OVN-K and ztunnel — Two Sides of the Same Pattern -->
+      <section>
+        <h2>OVN-K and ztunnel &mdash; Same Pattern</h2>
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>OVN-Kubernetes</th>
+              <th>ztunnel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Runs as</strong></td>
+              <td>DaemonSet per node</td>
+              <td>DaemonSet per node</td>
+            </tr>
+            <tr>
+              <td><strong>Intercepts via</strong></td>
+              <td>OVS bridge + veth pairs</td>
+              <td>iptables redirect (istio-cni)</td>
+            </tr>
+            <tr>
+              <td><strong>Tunnels</strong></td>
+              <td>Geneve (L3 overlay)</td>
+              <td>HBONE (mTLS overlay)</td>
+            </tr>
+            <tr>
+              <td><strong>Same-node</strong></td>
+              <td>L2 switch through br-int</td>
+              <td>Local delivery, same netns</td>
+            </tr>
+            <tr>
+              <td><strong>Cross-node</strong></td>
+              <td>Geneve encap / decap</td>
+              <td>HBONE encap / decap</td>
+            </tr>
+            <tr>
+              <td><strong>Control plane</strong></td>
+              <td>ovnkube-control-plane</td>
+              <td>istiod</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout callout-yellow" style="font-size: 0.7em;">
+          <strong style="color: var(--yellow);">Why <code>routingViaHost: true</code> matters:</strong>
+          By default, OVN-K routes traffic in the OVS datapath, bypassing the host kernel.
+          ztunnel intercepts via iptables in the host kernel. This setting forces traffic through the host stack so ztunnel can hook into OVN-K's traffic path.
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PART 3: IDENTITY                                             -->
+      <!-- ============================================================ -->
+
+      <!-- Slide 11: What Is SPIFFE? -->
+      <section>
+        <h2>What Is SPIFFE?</h2>
+        <p style="font-size: 0.75em;">Secure Production Identity Framework for Everyone &mdash; a CNCF standard for workload identity.</p>
+        <ul class="small-list">
+          <li>Every workload gets an identity as a URI:</li>
+        </ul>
+        <pre><code>spiffe://cluster.local/ns/my-namespace/sa/my-service-account</code></pre>
+        <ul class="small-list">
+          <li>The identity is embedded in an X.509 certificate (called an <strong>SVID</strong>)</li>
+          <li>istiod acts as the certificate authority &mdash; it signs certificates for every workload</li>
+          <li>Certificates are short-lived (default ~24h) and automatically rotated</li>
+        </ul>
+        <div class="callout callout-green">
+          Identity is tied to namespace + service account, cryptographically verified. The IP can change, the pod can move nodes &mdash; the identity stays the same.
+        </div>
+      </section>
+
+      <!-- Slide 12: Enrolling a Namespace -->
       <section>
         <h2>Enrolling a Namespace</h2>
+        <p style="font-size: 0.75em;">One label enrolls a namespace in the mesh:</p>
         <pre><code>apiVersion: v1
 kind: Namespace
 metadata:
@@ -383,151 +682,391 @@ metadata:
   labels:
     istio.io/dataplane-mode: ambient</code></pre>
         <ul class="small-list">
-          <li>ztunnel intercepts traffic for pods in this namespace</li>
-          <li>Every pod gets: <code>spiffe://cluster.local/ns/my-app/sa/&lt;sa&gt;</code></li>
-          <li>PeerAuthentication <code>STRICT</code> = reject connections without a valid certificate</li>
+          <li>ztunnel starts intercepting traffic for pods in this namespace</li>
+          <li>istiod issues SPIFFE certificates for every pod's service account</li>
+          <li>All outbound connections are encrypted via HBONE</li>
+          <li>All inbound connections carry a verified SPIFFE identity</li>
         </ul>
+        <p style="font-size: 0.7em; color: var(--muted); margin-top: 0.6em;">One label. Zero pod restarts. Zero application changes.</p>
       </section>
 
-      <!-- Slide 6: Demo — Mesh Enrollment -->
+      <!-- ============================================================ -->
+      <!-- PART 4: SECURITY POLICIES                                    -->
+      <!-- ============================================================ -->
+
+      <!-- Slide 13: PeerAuthentication -->
       <section>
-        <h2>Demo &mdash; Mesh Enrollment</h2>
-        <ul class="small-list">
-          <li>Pinger pod tries to reach a logger service</li>
-          <li>Logger requires mTLS (<code>STRICT</code>) &mdash; pinger is blocked</li>
-          <li>Add the <code>ambient</code> label to pinger's namespace</li>
-          <li>Pinger gets a SPIFFE identity, connections succeed</li>
-          <li>One label, zero restarts</li>
-        </ul>
-        <div class="before-after">
-          <div class="before-after-panel">
-            <div class="icon red">&times;</div>
-            <div><strong class="red">Before</strong></div>
-            <div class="label">Pinger outside mesh &mdash; blocked by STRICT mTLS</div>
+        <h2>PeerAuthentication</h2>
+        <p style="font-size: 0.72em;">Controls whether a namespace accepts connections from pods outside the mesh.</p>
+        <pre><code>apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: my-app
+spec:
+  mtls:
+    mode: STRICT</code></pre>
+        <div class="three-modes">
+          <div class="mode-card">
+            <h3 class="green">STRICT</h3>
+            <p>Reject connections without a valid mesh certificate. Pods outside the mesh cannot connect.</p>
           </div>
-          <div class="before-after-panel">
-            <div class="icon green">&check;</div>
-            <div><strong class="green">After</strong></div>
-            <div class="label">Pinger enrolled &mdash; mTLS identity established</div>
+          <div class="mode-card">
+            <h3 class="yellow">PERMISSIVE</h3>
+            <p>Accept both mTLS and plaintext. Use during migration when some clients are not yet enrolled.</p>
+          </div>
+          <div class="mode-card">
+            <h3 class="red">DISABLE</h3>
+            <p>No mTLS enforcement. Not recommended for production.</p>
           </div>
         </div>
+        <p style="font-size: 0.6em; color: var(--muted); margin-top: 0.6em;">Can be scoped per-namespace, per-workload, or per-port.</p>
       </section>
 
-      <!-- Slide 7: Gateway API — One API, Two Jobs -->
+      <!-- Slide 14: AuthorizationPolicy -->
       <section>
-        <h2>Gateway API &mdash; One API, Two Jobs</h2>
-        <div class="two-col">
-          <div class="col-box">
-            <h3 class="accent">North-South (Ingress)</h3>
-            <ul>
-              <li><code>Gateway</code> resource creates an Envoy proxy with a LoadBalancer</li>
-              <li><code>HTTPRoute</code> for external traffic routing</li>
-              <li><code>gatewayClassName: istio</code></li>
-            </ul>
-          </div>
-          <div class="col-box">
-            <h3 class="green">East-West (Internal)</h3>
-            <ul>
-              <li>Waypoint proxy provides L7 policy enforcement</li>
-              <li>Same Gateway API spec, different use</li>
-              <li><code>gatewayClassName: istio-waypoint</code></li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- Slide 8: Demo — Zero Trust -->
-      <section>
-        <h2>Demo &mdash; Zero Trust</h2>
-        <ul>
-          <li><strong>PeerAuthentication</strong>: STRICT rejects connections without a valid mesh certificate</li>
-          <li><strong>AuthorizationPolicy</strong>: restrict access to specific SPIFFE identities</li>
-          <li>Request from allowed identity &rarr; <span class="green">200 OK</span></li>
-          <li>Request from denied identity &rarr; <span class="red">403 Forbidden</span></li>
-          <li>Request from outside mesh &rarr; <span class="red">blocked</span></li>
-          <li>Every connection logged with source and destination identity</li>
-        </ul>
-      </section>
-
-      <!-- Slide 9: Traffic Management -->
-      <section>
-        <h2>Traffic Management</h2>
-        <div class="two-col" style="gap: 1em;">
-          <div>
-            <h3 class="muted" style="margin-bottom: 0.4em;">Timeout</h3>
-            <pre><code># HTTPRoute filter
-timeouts:
-  request: 5s</code></pre>
-          </div>
-          <div>
-            <h3 class="muted" style="margin-bottom: 0.4em;">Canary</h3>
-            <pre><code># HTTPRoute backendRefs
-backendRefs:
-  - name: service-v1
-    weight: 90
-  - name: service-v2
-    weight: 10</code></pre>
-          </div>
-        </div>
-        <p style="font-size: 0.7em; color: var(--muted); margin-top: 0.8em;">
-          Enforced by the waypoint proxy. Declared as standard Gateway API resources.
+        <h2>AuthorizationPolicy</h2>
+        <p style="font-size: 0.72em;">Controls which SPIFFE identities can reach which services. L7 policy, enforced by the waypoint proxy.</p>
+        <pre><code>apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: restrict-access
+  namespace: my-app
+spec:
+  targetRefs:
+    - kind: Gateway
+      group: gateway.networking.k8s.io
+      name: my-waypoint
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - "cluster.local/ns/frontend/sa/web"</code></pre>
+        <p style="font-size: 0.7em; color: var(--muted); margin-top: 0.4em;">
+          Only the <code>web</code> service account in the <code>frontend</code> namespace can reach services through this waypoint. Everyone else gets <span class="red">403</span>.
         </p>
       </section>
 
-      <!-- Slide 10: Demo — Canary Deployment -->
+      <!-- Slide 15: Waypoint Proxies -->
       <section>
-        <h2>Demo &mdash; Canary Deployment</h2>
-        <ul>
-          <li>REST API running <strong>v1</strong> and <strong>v2</strong></li>
-          <li>HTTPRoute splits traffic <strong class="yellow">90/10</strong></li>
-          <li>Send requests, observe the distribution</li>
-          <li>Adjust the weight, see it change in real time</li>
-          <li>The application is completely unaware of the split</li>
+        <h2>Waypoint Proxies</h2>
+        <p style="font-size: 0.72em;">A per-namespace Envoy instance for L7 policy enforcement, declared using the Gateway API:</p>
+        <pre><code>apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: my-waypoint
+  namespace: my-app
+  labels:
+    istio.io/waypoint-for: service
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE</code></pre>
+        <ul class="small-list">
+          <li>ztunnel routes traffic through the waypoint when the namespace has the <code>istio.io/use-waypoint</code> label</li>
+          <li>Handles: AuthorizationPolicy, HTTPRoute timeouts, traffic splitting, retries</li>
+          <li>Without a waypoint, ztunnel handles L4 only &mdash; mTLS encryption and basic L4 auth</li>
         </ul>
       </section>
 
-      <!-- Slide 11: Observability -->
+      <!-- ============================================================ -->
+      <!-- PART 5: GATEWAY API                                          -->
+      <!-- ============================================================ -->
+
+      <!-- Slide 16: The Evolution of Kubernetes Ingress -->
+      <section>
+        <h2>The Evolution of Kubernetes Ingress</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Era</th>
+              <th>Resource</th>
+              <th>Limitations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>v1</td>
+              <td><code>Ingress</code></td>
+              <td>Basic HTTP routing. No TCP/UDP. Limited to path and host matching.</td>
+            </tr>
+            <tr>
+              <td>OpenShift</td>
+              <td><code>Route</code></td>
+              <td>Adds TLS termination, blue-green, weighted routing. OpenShift-specific.</td>
+            </tr>
+            <tr>
+              <td>Current</td>
+              <td><code>Gateway</code> + <code>HTTPRoute</code></td>
+              <td>Kubernetes-native. Multi-protocol. Portable. Extensible. Role-oriented.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          Gateway API splits the concern: <strong>Gateway</strong> is the load balancer (infrastructure team).
+          <strong style="color: var(--green);">HTTPRoute</strong> is the routing rule (application team).
+        </div>
+      </section>
+
+      <!-- Slide 17: Gateway API in the Mesh -->
+      <section>
+        <h2>Gateway API in the Mesh</h2>
+        <p style="font-size: 0.72em;">In OpenShift Service Mesh 3, Gateway API does double duty:</p>
+        <div class="two-col">
+          <div class="col-box">
+            <h3 class="accent">North-South (Ingress)</h3>
+            <pre style="margin: 0.4em 0;"><code>apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: my-gateway
+spec:
+  gatewayClassName: istio</code></pre>
+            <p style="font-size: 0.7em; color: var(--muted); margin: 0;">Creates an Envoy proxy with a LoadBalancer</p>
+          </div>
+          <div class="col-box">
+            <h3 class="green">East-West (Waypoint)</h3>
+            <pre style="margin: 0.4em 0;"><code>apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: my-waypoint
+spec:
+  gatewayClassName: istio-waypoint</code></pre>
+            <p style="font-size: 0.7em; color: var(--muted); margin: 0;">Creates an Envoy proxy for L7 policy</p>
+          </div>
+        </div>
+        <p style="font-size: 0.7em; color: var(--muted); margin-top: 0.8em;">Same API. Same skills. One creates an ingress proxy. The other creates a policy enforcement point inside the mesh.</p>
+      </section>
+
+      <!-- Slide 18: HTTPRoute -->
+      <section>
+        <h2>HTTPRoute</h2>
+        <p style="font-size: 0.68em; color: var(--muted); margin-bottom: 0.3em;">One resource type handles external routing, canary deployments, and timeout policies. The <code>parentRef</code> determines where it's applied.</p>
+        <div class="two-col" style="gap: 1em;">
+          <div>
+            <h3 class="accent" style="font-size: 0.7em; margin-bottom: 0.3em;">External routing (attach to Gateway)</h3>
+            <pre style="margin: 0;"><code>spec:
+  parentRefs:
+    - kind: Gateway
+      name: my-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: api-service
+          port: 8080</code></pre>
+          </div>
+          <div>
+            <h3 class="green" style="font-size: 0.7em; margin-bottom: 0.3em;">Canary (attach to Service)</h3>
+            <pre style="margin: 0;"><code>spec:
+  parentRefs:
+    - kind: Service
+      name: my-service
+  rules:
+    - backendRefs:
+        - name: my-service-v1
+          weight: 90
+        - name: my-service-v2
+          weight: 10</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PART 6: TRAFFIC MANAGEMENT AND OBSERVABILITY                 -->
+      <!-- ============================================================ -->
+
+      <!-- Slide 19: Traffic Management Through the Waypoint -->
+      <section>
+        <h2>Traffic Management</h2>
+        <p style="font-size: 0.72em;">The waypoint proxy enables declarative traffic management. The application doesn't implement retry logic, timeout handling, or traffic splitting &mdash; the mesh handles it.</p>
+        <div class="capabilities">
+          <div class="capability">
+            <div class="cap-title yellow">Timeouts</div>
+            <div class="cap-desc">HTTPRoute <code>timeouts.request: 5s</code><br>The waypoint cuts off slow responses</div>
+          </div>
+          <div class="capability">
+            <div class="cap-title green">Canary Routing</div>
+            <div class="cap-desc">HTTPRoute weighted <code>backendRefs</code><br>Split traffic between versions</div>
+          </div>
+          <div class="capability">
+            <div class="cap-title accent">Retries</div>
+            <div class="cap-desc">VirtualService <code>retries</code><br>Retry failed requests before the client sees an error</div>
+          </div>
+        </div>
+        <p style="font-size: 0.65em; color: var(--muted); margin-top: 0.8em;">All enforced by the waypoint. Attach an HTTPRoute to a Gateway for ingress routing, or to a Service for internal traffic management.</p>
+      </section>
+
+      <!-- Slide 20: Observability -->
       <section>
         <h2>Observability</h2>
+        <p style="font-size: 0.72em;">The mesh generates telemetry automatically from every connection &mdash; the application doesn't need instrumentation libraries or logging changes.</p>
         <ul>
-          <li><strong>Kiali</strong> &mdash; topology graph showing service-to-service connections and traffic flow</li>
-          <li><strong>Tempo + OpenTelemetry</strong> &mdash; distributed traces across services</li>
-          <li><strong>Metrics</strong> &mdash; ztunnel and waypoint proxy metrics fed to OpenShift monitoring</li>
-          <li><strong>Audit trail</strong> &mdash; every mTLS connection logged with SPIFFE identity</li>
+          <li><strong>Topology</strong> &mdash; Kiali visualizes service-to-service connections as a live graph</li>
+          <li><strong>Tracing</strong> &mdash; Tempo + OpenTelemetry collect distributed traces across services</li>
+          <li><strong>Metrics</strong> &mdash; ztunnel and waypoint proxies export Prometheus metrics to OpenShift monitoring</li>
+          <li><strong>Audit trail</strong> &mdash; every mTLS connection logged with SPIFFE identity, destination, bytes transferred, and duration</li>
         </ul>
       </section>
 
-      <!-- Slide 12: What to Watch Out For -->
+      <!-- ============================================================ -->
+      <!-- PART 7: CONTROLLING EGRESS                                   -->
+      <!-- ============================================================ -->
+
+      <!-- Slide 21: ServiceEntry — Bringing External Services into the Mesh -->
       <section>
-        <h2>What to Watch Out For</h2>
-        <ul>
-          <li><code>routingViaHost: true</code> required on OVN-Kubernetes for ztunnel traffic interception</li>
-          <li>Waypoint proxy needed for L7 features (L4 works with ztunnel alone)</li>
-          <li>PeerAuthentication <code>PERMISSIVE</code> during migration, <code>STRICT</code> when ready</li>
-          <li>MetalLB or equivalent for Gateway LoadBalancer on bare metal</li>
-          <li>Prefer <code>HTTPRoute</code> over <code>VirtualService</code> for new policies</li>
+        <h2>ServiceEntry &mdash; External Services</h2>
+        <p style="font-size: 0.72em;">By default, the mesh manages traffic between pods inside the cluster. ServiceEntry extends the mesh to cover external services.</p>
+        <pre><code>apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: external-api
+spec:
+  hosts:
+    - api.example.com
+  location: MESH_EXTERNAL
+  ports:
+    - number: 443
+      name: https
+      protocol: TLS
+  resolution: DNS</code></pre>
+        <ul class="small-list" style="margin-top: 0.4em;">
+          <li><strong>Observability</strong>: traffic to <code>api.example.com</code> appears in Kiali and metrics</li>
+          <li><strong>Policy</strong>: apply AuthorizationPolicy to control which workloads can reach it</li>
+          <li><strong>Routing</strong>: route external traffic through a waypoint for inspection</li>
         </ul>
       </section>
 
-      <!-- Slide 13: When Do You Need a Mesh? -->
+      <!-- Slide 22: Egress Control with Waypoints -->
       <section>
-        <h2>When Do You Need a Mesh?</h2>
+        <h2>Egress Control with Waypoints</h2>
+        <p style="font-size: 0.72em;">Combine ServiceEntry with a waypoint for egress governance:</p>
+        <ol style="font-size: 0.8em;">
+          <li>Define a ServiceEntry for the external service</li>
+          <li>Label it with <code>istio.io/use-waypoint: my-waypoint</code></li>
+          <li>Apply AuthorizationPolicy to control which workloads can reach it</li>
+        </ol>
+        <div class="callout callout-green" style="margin-top: 1em;">
+          <strong style="color: var(--green);">Example:</strong> Only the <code>payment</code> service can call the external payment API. All other workloads get 403. The waypoint acts as an egress gateway without requiring separate egress infrastructure.
+        </div>
+        <div class="diagram" style="margin-top: 1em;">
+          <div class="diagram-box"><span class="accent">payment pod</span></div>
+          <div class="diagram-arrow">
+            <span class="green" style="font-size:0.85em;">allowed</span>
+            <span class="arrow-line">&mdash;&mdash;&rarr;</span>
+          </div>
+          <div class="diagram-box"><span class="yellow">waypoint</span></div>
+          <div class="diagram-arrow">
+            <span class="arrow-line">&mdash;&mdash;&rarr;</span>
+          </div>
+          <div class="diagram-box">api.example.com</div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PART 8: PRACTICAL CONSIDERATIONS                             -->
+      <!-- ============================================================ -->
+
+      <!-- Slide 23: The Istio API Surface -->
+      <section>
+        <h2>The Istio API Surface</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Resource</th>
+              <th>API Group</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Gateway</code></td>
+              <td>gateway.networking.k8s.io</td>
+              <td>Ingress proxy or waypoint proxy</td>
+            </tr>
+            <tr>
+              <td><code>HTTPRoute</code></td>
+              <td>gateway.networking.k8s.io</td>
+              <td>Routing, timeouts, traffic splitting</td>
+            </tr>
+            <tr>
+              <td><code>PeerAuthentication</code></td>
+              <td>security.istio.io</td>
+              <td>mTLS enforcement mode</td>
+            </tr>
+            <tr>
+              <td><code>AuthorizationPolicy</code></td>
+              <td>security.istio.io</td>
+              <td>Identity-based access control</td>
+            </tr>
+            <tr>
+              <td><code>ServiceEntry</code></td>
+              <td>networking.istio.io</td>
+              <td>Register external services in the mesh</td>
+            </tr>
+            <tr>
+              <td><code>VirtualService</code></td>
+              <td>networking.istio.io</td>
+              <td>Retries, fault injection, advanced routing</td>
+            </tr>
+            <tr>
+              <td><code>Telemetry</code></td>
+              <td>telemetry.istio.io</td>
+              <td>Tracing and metrics configuration</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size: 0.65em; color: var(--muted); margin-top: 0.4em;">Gateway API resources are Kubernetes standards. Istio resources are mesh-specific.</p>
+      </section>
+
+      <!-- Slide 24: Prerequisites and Gotchas -->
+      <section>
+        <h2>Prerequisites and Gotchas</h2>
         <ul>
-          <li>Pod-to-pod encryption without application changes</li>
-          <li>Workload identity beyond what network policies provide</li>
-          <li>Traffic management without application-level code</li>
-          <li>An integrated, supported solution on OpenShift</li>
+          <li><code>routingViaHost: true</code> required on OVN-Kubernetes &mdash; ambient mode needs traffic to flow through the host kernel where ztunnel can intercept it</li>
+          <li><strong>Waypoint proxy</strong> required per namespace for L7 features &mdash; without it, only L4 mTLS is available</li>
+          <li><strong>PeerAuthentication</strong>: start PERMISSIVE during migration, switch to STRICT when all consumers are enrolled</li>
+          <li><strong>MetalLB</strong> or equivalent needed for Gateway LoadBalancer addresses on bare metal</li>
+          <li>Prefer <code>HTTPRoute</code> over <code>VirtualService</code> for new traffic policies &mdash; HTTPRoute is the Kubernetes standard</li>
         </ul>
       </section>
 
-      <!-- Slide 14: Resources / Q&A -->
+      <!-- Slide 25: Getting Started -->
+      <section>
+        <h2>Getting Started</h2>
+        <div class="two-col">
+          <div class="col-box">
+            <h3 class="accent">Install the operators</h3>
+            <ol style="font-size: 0.78em;">
+              <li>OpenShift Service Mesh 3 (Sail Operator)</li>
+              <li>Kiali</li>
+              <li>Tempo + OpenTelemetry (for tracing)</li>
+            </ol>
+          </div>
+          <div class="col-box">
+            <h3 class="green">Deploy the mesh</h3>
+            <ol style="font-size: 0.78em;">
+              <li>Create Istio, IstioCNI, and ZTunnel CRs</li>
+              <li>Label namespaces with <code>istio.io/dataplane-mode: ambient</code></li>
+              <li>Create waypoint proxies where L7 features are needed</li>
+              <li>Create Gateway resources for external ingress</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 26: Resources / Q&A -->
       <section class="title-slide">
         <h2>Resources</h2>
         <ul class="resources-list" style="display: inline-block; text-align: left;">
           <li><a href="https://docs.openshift.com/service-mesh/" target="_blank">OpenShift Service Mesh 3 Documentation</a></li>
           <li><a href="https://gateway-api.sigs.k8s.io/" target="_blank">Gateway API &mdash; gateway-api.sigs.k8s.io</a></li>
-          <li><a href="https://istio.io/latest/docs/ambient/" target="_blank">Istio Ambient Mode</a></li>
-          <li><a href="https://kiali.io/" target="_blank">Kiali &mdash; Service Mesh Observability</a></li>
+          <li><a href="https://spiffe.io/" target="_blank">SPIFFE &mdash; spiffe.io</a></li>
+          <li><a href="https://istio.io/latest/docs/ambient/" target="_blank">Istio Ambient Mode &mdash; istio.io/docs/ambient</a></li>
         </ul>
         <div class="qmark">Questions?</div>
       </section>
